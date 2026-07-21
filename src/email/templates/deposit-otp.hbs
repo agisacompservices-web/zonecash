@@ -1,0 +1,59 @@
+<html lang='fr'>
+<head>
+  <meta charset='UTF-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+  <title>Code de confirmation de dépôt - Zone Cash</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f7; color: #333; }
+    .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+    .header { background-color: {{primaryColor}}; color: #ffffff; padding: 30px; text-align: center; }
+    .header h1 { margin: 0; font-size: 28px; letter-spacing: 1px; }
+    .content { padding: 40px; line-height: 1.6; }
+    .content p { margin-bottom: 20px; font-size: 16px; }
+    .otp-container { text-align: center; margin: 30px 0; background-color: #f0fdf4; padding: 24px; border-radius: 8px; border: 2px dashed {{primaryColor}}; }
+    .otp-code { font-size: 38px; font-weight: 800; color: {{primaryColor}}; letter-spacing: 8px; }
+    .otp-label { font-size: 13px; color: #6b7280; margin-top: 8px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; }
+    .amount-box { background-color: #f9fafb; border-left: 4px solid {{accentColor}}; padding: 14px 20px; border-radius: 6px; margin: 20px 0; font-size: 15px; }
+    .amount-box strong { font-size: 22px; color: {{primaryColor}}; }
+    .warning { background-color: #fff7ed; border: 1px solid #fed7aa; border-radius: 8px; padding: 14px 18px; font-size: 14px; color: #92400e; margin-top: 20px; }
+    .footer { background-color: #f4f4f7; padding: 25px; text-align: center; font-size: 12px; color: #777; }
+    .accent-bar { height: 4px; background-color: {{accentColor}}; }
+  </style>
+</head>
+<body>
+  <div class='container'>
+    <div class='header'>
+      <h1>Zone Cash</h1>
+    </div>
+    <div class='accent-bar'></div>
+    <div class='content'>
+      <h2 style="color: {{primaryColor}};">💰 Kòd Konfimasyon Depo</h2>
+      <p>Bonjou <strong>{{name}}</strong>,</p>
+      <p>Yon ajan Zone Cash vle fè yon depo nan kont ou. Pou konfime operasyon sa, tanpri ba ajan an kòd 6 chif ki anba a :</p>
+
+      {{#if amount}}
+      <div class='amount-box'>
+        Montan Depo : <strong>{{amount}} {{currency}}</strong>
+      </div>
+      {{/if}}
+
+      <div class='otp-container'>
+        <div class='otp-code'>{{code}}</div>
+        <div class='otp-label'>Kòd Konfimasyon (OTP)</div>
+      </div>
+
+      <p>⏱️ <strong>Kòd sa valid pou 2 minit sèlman.</strong></p>
+
+      <div class='warning'>
+        ⚠️ <strong>Enpòtan :</strong> Pa janm pataje kòd sa ak pèsonn lòt pase ajan an ki devan ou kounye a. Si ou pa mande okenn depo, pa bay kòd la epi kontakte sipò nou imedyatman.
+      </div>
+
+      <p style="margin-top: 30px;">Mèsi pou konfyans ou,<br /><strong>Ekip Zone Cash</strong></p>
+    </div>
+    <div class='footer'>
+      <p>&copy; {{year}} Zone Cash. Tous droits réservés.</p>
+      <p>Ceci est un message automatique, merci de ne pas y répondre.</p>
+    </div>
+  </div>
+</body>
+</html>

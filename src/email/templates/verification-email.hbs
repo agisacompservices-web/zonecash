@@ -1,0 +1,124 @@
+<html lang='fr'>
+
+<head>
+  <meta charset='UTF-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+  <title>Vérification de votre compte - Zone Cash</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f4f4f7;
+      color: #333;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      background-color: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .header {
+      background-color: {
+          {
+          primaryColor
+        }
+      }
+
+      ;
+      color: #ffffff !important;
+      padding: 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+
+    .content {
+      padding: 40px;
+      line-height: 1.6;
+    }
+
+    .content p {
+      margin-bottom: 20px;
+      font-size: 16px;
+    }
+
+    .button-container {
+      text-align: center;
+      margin: 30px 0;
+    }
+
+    .button {
+      display: inline-block;
+
+      background-color: {
+          {
+          primaryColor
+        }
+      }
+
+      ;
+      color: #ffffff !important;
+      padding: 14px 30px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .footer {
+      background-color: #f4f4f7;
+      padding: 25px;
+      text-align: center;
+      font-size: 12px;
+      color: #777;
+    }
+
+    .accent-bar {
+      height: 4px;
+
+      background-color: {
+          {
+          accentColor
+        }
+      }
+
+      ;
+    }
+  </style>
+</head>
+
+<body>
+  <div class='container'>
+    <div class='header'>
+      <h1>Zone Cash</h1>
+    </div>
+    <div class='accent-bar'></div>
+    <div class='content'>
+      <h2 style="color: {{primaryColor}};">Verifye adrès e-mail ou</h2>
+      <p>Bonjou <strong>{{name}}</strong>,</p>
+      <p>Byenvini lakay Zone Cash ! Pou kòmanse jere finans ou ak tout sekirite, tanpri itilize kòd verifikasyon ki anba a pou konfime e-mail ou :</p>
+      <div style="text-align: center; margin: 30px 0;">
+        <div style="display: inline-block; background-color: #f4f4f7; border: 2px dashed {{primaryColor}}; padding: 15px 30px; border-radius: 12px; font-size: 32px; font-weight: bold; letter-spacing: 5px; color: #111827;">
+          {{otp}}
+        </div>
+      </div>
+      <p>Kòd sa ap ekspire nan 1 èdtan. Si se pa ou menm ki fè enskripsyon sa, ou ka inyore mesaj sa san pwoblèm.</p>
+      <p>Na wè talè,<br />Ekip Zone Cash</p>
+    </div>
+    <div class='footer'>
+      <p>&copy; {{year}} Zone Cash. Tout dwa rezève.</p>
+      <p>Sa se yon mesaj otomatik, tanpri pa reponn li.</p>
+    </div>
+  </div>
+</body>
+
+</html>

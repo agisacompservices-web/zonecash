@@ -1,0 +1,304 @@
+// schema.prisma
+
+datasource db {
+  provider = "mysql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/client"
+}
+
+enum Currency {
+  USD
+  HTG
+}
+
+enum AccountType {
+  PERSONAL
+  BUSINESS
+  CARD
+  INVESTMENT
+  INSURANCE
+}
+
+enum AccountStatus {
+  ACTIVE
+  PENDING
+  REJECTED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAWAL
+  TRANSFER
+  SERVICE_PAYMENT
+  BILL_PAYMENT
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum NotificationType {
+  TRANSACTION
+  SECURITY
+  SYSTEM
+  REWARD
+}
+
+model User {
+  id                    String    @id @default(uuid())
+  fullName              String
+  email                 String    @unique
+  passwordHash          String    // Exclude from API responses
+  pinHash               String?   // For 4-digit PIN authentication
+  phone                 String?   @unique
+  adresseLigne1         String?
+  departement           String?
+  commune               String?
+  sectionCommunale      String?
+  nif                   String?
+  secondaryEmail        String?
+  secondaryPhone        String?
+  profession            String?
+  workAt                String?
+  avatarUrl             String?
+  avatarPublicId        String?
+  isActive              Boolean   @default(true)
+  isVerified            Boolean   @default(false)
+  isKycVerified         Boolean   @default(false)
+  
+  // Preferences
+  pushNotif             Boolean   @default(true)
+  emailNotif            Boolean   @default(true)
+  transNotif            Boolean   @default(true)
+  
+  // Security & Authentication
+  lastLoginAt           DateTime?
+  loginAttempts         Int       @default(0)
+  lockoutUntil          DateTime?
+  twoFactorEnabled      Boolean   @default(false)
+  twoFactorSecret       String?
+  backupCodes           Json?     // Stored as a JSON array of strings
+  depositOtp            String?
+  depositOtpExpires     DateTime?
+  depositOtpTxId        String?
+  activityLogs          Json?     // Stored as a JSON array of activity objects
+  trustedDevices        Json?     // Stored as a JSON array of device objects
+  
+  // Password Reset
+  resetPasswordToken    String?   @unique
+  resetPasswordExpires  DateTime?
+  
+  // Email Verification
+  verificationToken     String?   @unique
+  verificationExpires   DateTime?
+  lastVerificationReminder DateTime?
+  
+  // New Device Verification
+  newDeviceOtp          String?
+  newDeviceOtpExpires   DateTime?
+  newDeviceVerified     Boolean   @default(false)
+
+  accounts              Account[]
+  notifications         Notification[]
+  contacts              Contact[]
+  globalChangeRegistrations GlobalChangeRegistration[]
+  globalChangeRequestsCreated GlobalChangeRequest[] @relation("Requester")
+  globalChangeRequestsFulfilled GlobalChangeRequest[] @relation("Provider")
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model Account {
+  id            String        @id @default(uuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id])
+  type          AccountType
+  accountNumber String        @unique // Format: "XXX-XX-XXXX", auto-generated
+  balance       Decimal       @db.Decimal(15, 2)
+  currency      Currency      // USD or HTG
+  color         String        // Hex color for UI branding
+  icon          String        // Icon identifier for the frontend
+  name          String?       // Optional custom name (e.g. for Business accounts)
+  documentUrl   String?       // Document for Business registration
+  status        AccountStatus @default(ACTIVE) // Approval status
+  rejectionReason String?     // Reason for rejection if status is REJECTED
+  rejectName    Boolean       @default(false)
+  rejectDocument Boolean      @default(false)
+  isBlocked             Boolean       @default(false)
+  blockReason           String?
+  blockedAmount         Decimal?      @db.Decimal(15, 2)
+  isDefinitivelyBlocked Boolean       @default(false)
+  unblockAt             DateTime?
+  transactionLimit      Decimal?      @db.Decimal(15, 2)
+  transactions  Transaction[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model Contact {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  accountNumber String
+  ownerName     String?
+  currency      String?
+  createdAt     DateTime @default(now())
+
+  @@unique([userId, accountNumber])
+}
+
+model ExchangeRate {
+  id        String   @id @default(uuid())
+  vente     Decimal  @db.Decimal(10, 4) // HTG -> USD: divide by this (Sell)
+  achat     Decimal  @db.Decimal(10, 4) // USD -> HTG: multiply by this (Buy)
+  reference Decimal  @db.Decimal(10, 4) @default(0) // The "true" market rate
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
+
+model Basket {
+  id              String   @id @default(uuid())
+  transactionId   String   @unique
+  transaction     Transaction @relation(fields: [transactionId], references: [id])
+  amount          Decimal  @db.Decimal(15, 2) // Profit in HTG
+  currency        String   @default("HTG")
+  description     String?
+  createdAt       DateTime @default(now())
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      NotificationType @default(SYSTEM)
+  isRead    Boolean          @default(false)
+  data      Json?
+  createdAt DateTime         @default(now())
+}
+
+model Transaction {
+  id          String            @id @default(uuid())
+  accountId   String
+  account     Account           @relation(fields: [accountId], references: [id])
+  type        TransactionType
+  amount      Decimal           @db.Decimal(15, 2) // Negative for withdrawals/payments
+  status      TransactionStatus @default(COMPLETED)
+  description String            // e.g., "Amazon.com", "EDH Bill Pay"
+  date        DateTime          @default(now())
+  basket      Basket?
+}
+model GlobalChangeSetting {
+  id            String   @id @default(uuid())
+  personalFee   Decimal  @db.Decimal(15, 2)
+  businessFee   Decimal  @db.Decimal(15, 2)
+  personalLimit Decimal  @db.Decimal(15, 2)
+  businessLimit Decimal  @db.Decimal(15, 2)
+  agentCommissionPercentage Decimal @db.Decimal(5, 2)
+  updatedAt     DateTime @updatedAt
+  createdAt     DateTime @default(now())
+}
+
+model RemoteDepositFee {
+  id                 String   @id @default(uuid())
+  value              Decimal  @db.Decimal(15, 2) @default(0.00)
+  type               String   @default("FIXED") // FIXED or PERCENTAGE
+  businessAccountFee Decimal  @db.Decimal(15, 2) @default(0.00)
+  updatedAt          DateTime @updatedAt
+  createdAt          DateTime @default(now())
+}
+
+model GlobalChangeRegistration {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  type            String   // PERSONAL or BUSINESS
+  companyName     String?
+  sector          String?
+  patentUrl       String?
+  status          String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  feeAmount       Decimal  @db.Decimal(15, 2)
+  feeCurrency     String
+  feeTransactionId String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model GlobalChangeRequest {
+  id              String   @id @default(uuid())
+  requesterId     String
+  requester       User     @relation("Requester", fields: [requesterId], references: [id])
+  providerId      String?
+  provider        User?    @relation("Provider", fields: [providerId], references: [id])
+  
+  amount          Decimal  @db.Decimal(15, 2)
+  currency        Currency
+  targetCurrency  Currency
+  
+  status          String   @default("PENDING") // PENDING, ACCEPTED, COMPLETED, CANCELLED
+  
+  commissionAmount Decimal? @db.Decimal(15, 2)
+  profitShared     Decimal? @db.Decimal(15, 2)
+  pendingTransactionId String?
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model AccountLimit {
+  id               String      @id @default(uuid())
+  accountType      AccountType @unique
+  monthlyLimit     Decimal     @db.Decimal(15, 2)
+  transactionLimit Decimal     @db.Decimal(15, 2)
+  updatedAt        DateTime    @updatedAt
+  createdAt        DateTime    @default(now())
+}
+
+
+model WithdrawalFeeTier {
+  id        String   @id @default(uuid())
+  minAmount Decimal  @db.Decimal(15, 2)
+  maxAmount Decimal? @db.Decimal(15, 2)
+  fee       Decimal  @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model DepositFeeTier {
+  id        String   @id @default(uuid())
+  minAmount Decimal  @db.Decimal(15, 2)
+  maxAmount Decimal? @db.Decimal(15, 2)
+  fee       Decimal  @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model TransferFeeTier {
+  id        String   @id @default(uuid())
+  minAmount Decimal  @db.Decimal(15, 2)
+  maxAmount Decimal? @db.Decimal(15, 2)
+  fee       Decimal  @db.Decimal(15, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model LegalContent {
+  id          String   @id @default(uuid())
+  lang        String   // English, Kreyòl, Français
+  key         String   // e.g. "privacy-policy"
+  title       String
+  lastUpdated String
+  sections    Json     // Array of { title: string, content: string }
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([lang, key])
+}

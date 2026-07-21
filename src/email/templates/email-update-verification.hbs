@@ -1,0 +1,40 @@
+<html lang='fr'>
+<head>
+  <meta charset='UTF-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+  <title>Changement d'adresse e-mail - Zone Cash</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f7; color: #333; }
+    .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08); }
+    .header { background-color: {{primaryColor}}; color: #ffffff; padding: 30px; text-align: center; }
+    .header h1 { margin: 0; font-size: 28px; letter-spacing: 1px; }
+    .content { padding: 40px; line-height: 1.6; }
+    .content p { margin-bottom: 20px; font-size: 16px; }
+    .button-container { text-align: center; margin: 30px 0; }
+    .button { display: inline-block; background-color: {{primaryColor}}; color: #ffffff !important; padding: 14px 30px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 16px; }
+    .footer { background-color: #f4f4f7; padding: 25px; text-align: center; font-size: 12px; color: #777; }
+    .accent-bar { height: 4px; background-color: {{accentColor}}; }
+  </style>
+</head>
+<body>
+  <div class='container'>
+    <div class='header'>
+      <h1>Zone Cash</h1>
+    </div>
+    <div class='accent-bar'></div>
+    <div class='content'>
+      <h2 style="color: {{primaryColor}};">Confirmez votre nouvelle adresse e-mail</h2>
+      <p>Bonjour <strong>{{name}}</strong>,</p>
+      <p>Vous avez demandé le changement de votre adresse e-mail Zone Cash. Pour finaliser cette modification, veuillez cliquer sur le bouton ci-dessous :</p>
+      <div class='button-container'>
+        <a href='{{verificationLink}}' class='button'>Confirmer mon nouvel e-mail</a>
+      </div>
+      <p>Si vous n'avez pas demandé ce changement, veuillez contacter notre support immédiatement car la sécurité de votre compte pourrait être compromise.</p>
+      <p>Cordialement,<br />L'équipe Zone Cash</p>
+    </div>
+    <div class='footer'>
+      <p>&copy; {{year}} Zone Cash. Tous droits réservés.</p>
+    </div>
+  </div>
+</body>
+</html>
